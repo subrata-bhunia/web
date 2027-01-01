@@ -1,313 +1,118 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import './contact.css';
-//------//
-import logo from '../logo.svg';
-//-------------//
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Modal from '@material-ui/core/Modal';
-import Backdrop from '@material-ui/core/Backdrop';
-import { useSpring, animated } from 'react-spring/web.cjs';
-// -----------//
-import Card from '@material-ui/core/Card';
-import CardActionArea from '@material-ui/core/CardActionArea';
-import CardActions from '@material-ui/core/CardActions';
-import CardContent from '@material-ui/core/CardContent';
-import CardMedia from '@material-ui/core/CardMedia';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
-//
-import db from '../DataBase/Database';
 
+const NEWS_API_URL = 'https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12';
 
+const Contact = () => {
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
 
-var today=new Date().getHours();
-console.log(today)
+  useEffect(() => {
+    const controller = new AbortController();
 
-const useStyles = makeStyles((theme) => ({
-  modal: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  paper: {
-    backgroundColor: theme.palette.background.paper,
-    border: '2px solid #000',
-    boxShadow: theme.shadows[5],
-    padding: theme.spacing(2, 4, 3),
-  },
-  root: {
-    maxWidth:"100%",
-  },
-  media: {
-    height: "400px",
-  },
-}));
+    const loadNews = async () => {
+      setLoading(true);
+      setError('');
 
-const Fade = React.forwardRef(function Fade(props, ref) {
-  const { in: open, children, onEnter, onExited, ...other } = props;
-  const style = useSpring({
-    from: { opacity: 0 },
-    to: { opacity: open ? 1 : 0 },
-    onStart: () => {
-      if (open && onEnter) {
-        onEnter();
+      try {
+        const response = await fetch(NEWS_API_URL, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`News request failed (${response.status})`);
+        }
+
+        const data = await response.json();
+        const stories = (Array.isArray(data.hits) ? data.hits : [])
+          .filter((story) => story.title || story.story_title)
+          .map((story) => ({
+            id: story.objectID,
+            title: story.title || story.story_title,
+            url: story.url || `https://news.ycombinator.com/item?id=${story.objectID}`,
+            author: story.author,
+            publishedAt: story.created_at,
+            points: story.points,
+            comments: story.num_comments,
+          }));
+
+        setArticles(stories);
+      } catch (requestError) {
+        if (requestError.name !== 'AbortError') {
+          setError('News is temporarily unavailable. Please try again.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    },
-    onRest: () => {
-      if (!open && onExited) {
-        onExited();
-      }
-    },
-  });
-
-  return (
-    <animated.div ref={ref} style={style} {...other}>
-      {children}
-    </animated.div>
-  );
-});
-
-Fade.propTypes = {
-  children: PropTypes.element,
-  in: PropTypes.bool.isRequired,
-  onEnter: PropTypes.func,
-  onExited: PropTypes.func,
-};
-
-
-
-const Contact=()=>{
-  const [Arr,setArr]=useState(
-    {
-      newsData:[],
-      newsDataF:[]
-    }
-  );
-  // const [Hoil,setHoil]=useState([]);
-  // const [Model,setModel]=useState(false);
-  const classes = useStyles();
-  var localArr=[];
-
-  //--------PUSH------------//
-  let Id =db.ref('/NewsApi')
-  let addItem=(item)=>{
-      Id.push({
-        newsData:item 
-      });
-  };
-
-//----------------//
-// --------------//
-const Data =()=>{
-  db.ref('/').on('value', snapshot => {
-      let data = snapshot.val();
-      // console.log(data)
-      let newsDataF = Object.values(data);
-      let mainArr = Object.values(newsDataF);
-      // var newsD= mainArr[0].newsData
-      setArr({newsDataF:newsDataF})
-    });
-}
-// ----------------
-
-  // New Api-----Google--rapidapi--//
-// //-------------------------------//
-  // async function fetchDataMthd(){
-  // var fetchData = await fetch("https://google-news.p.rapidapi.com/v1/topic_headlines?lang=en&country=IN&topic=nation", {
-  //   "method": "GET",
-  //   "headers": {
-  //     "x-rapidapi-key": "d360f6da3cmshb2630ee1accf21ep104e9ajsn17e98fedcaa7",
-  //     "x-rapidapi-host": "google-news.p.rapidapi.com"
-  //   }
-  // })
-  // const json = await fetchData.json();
-  //   // setArr(json.articles);
-  //   console.log(json)
-
-
-  // }
-// //------------------------//
-
-//-----HoliDay Api --abstractapi--//
-
-  //   var url = 'https://holidays.abstractapi.com/v1/?api_key=1ded9263223c4cfea4309acd07e0ea32&country=IN&year='+today.getFullYear()+'&month='+today.getMonth()+1+'&day='+today.getDate();
-  //   var req = new Request(url);
-  //  async function fetchHoliday(){
-  //   var fetchDate = await fetch(req);
-  //   const holiday = await fetchDate.json();
-  //   setHoil(holiday);
-  // }
-  // console.log("okk",Hoil)
-  // const Checking=()=>{
-  //   if (Hoil.length===0) {
-  //     setModel(false);
-  //   } else {
-  //     setModel(true);
-  //   }
-  // };
-// --------------------------------------//
-// // --------Latestnews api--------------//
-async  function fetchDateMthdByPost(){
-    const requestOptions = {
-      method: 'POST',
-      headers: { 
-        'content-type': 'application/json', 
-        'x-rapidapi-key': '6b7d574790mshe1565b5ce6e7c36p1a9bfcjsnec6f06d3c90a',
-        'x-rapidapi-host': 'latest-news1.p.rapidapi.com'
-      },
-      body: JSON.stringify({
-        author_only: "true",
-        content: "true",
-        domains: "cnn.com",
-        page: "1",
-        q: "",
-        qInTitle: "",
-        topic: ""
-      })
     };
 
-    var Newsfetch= await fetch("https://latest-news1.p.rapidapi.com/", requestOptions)
-    const news = await Newsfetch.json();
-    var NewsData = news.result.Article
-    // setArr(json.articles);
-    // console.log(news.result.Article)
-    setArr({newsData:NewsData})
-  }
-// // -----------------------------------------//
+    loadNews();
+    return () => controller.abort();
+  }, [refresh]);
 
-  useEffect(()=>{
-    addItem(Arr.newsData);
-    localStorage.setItem(localArr,Arr);
-    Data();
+  return (
+    <main className="contact">
+      <Helmet>
+        <title>Subrata | Tech News</title>
+      </Helmet>
+      <header className="page-header">
+        <p className="page-eyebrow">From the developer community</p>
+        <h1 className="page-heading">Latest tech stories</h1>
+        <p className="page-description">A fresh selection from Hacker News, updated whenever you visit.</p>
+      </header>
 
-  //  fetchDataMthd();
-    // fetchHoliday();
-    // Checking();
-    // const fetchData = fetch(req);
-    // console.log(Articles);
-    // const json = fetchData.json();
-
-    // Articles = new Array(json.articles);
-    // console.log(Articles);
-    // fetchDataMthd().then((data)=>{
-    //   Articles = data;
-    //   console.log(Articles);
-    //   // Articles=new Array(Arr.articles)
-    //   // console.log(Articles);
-    // }), (err) => {
-    //     console.log(err);
-    //   };
-    
-  },[]);
-
-
-
-
-
-
-
-    return(
-        <div>
-            <Helmet>
-              <title>Subrata | News India</title>
-          </Helmet>
-          <div className="contact">
-            {/* <button onClick={()=>fetchDateMthdByPost()}>
-            </button> */}
-            {console.log(Arr.newsDataF)}
-            {/* HoliDay Popup */}
-            {/* <Modal
-                    aria-labelledby="spring-modal-title"
-                    aria-describedby="spring-modal-description"
-                    className={classes.modal}
-                    open={Model}
-                    onClose={()=>setModel(false)}
-                    closeAfterTransition
-                    BackdropComponent={Backdrop}
-                    BackdropProps={{
-                      timeout: 500,
-                    }}
-                  >
-                    <Fade in={Model}>
-                {
-                  Hoil.map((item,ind)=>{
-                    return(
-                        <div className={classes.paper}>
-                          <h2 id="spring-modal-title">Today Holiday</h2>
-                          <p id="spring-modal-description">
-                            {item.name}
-                          </p>
-                        </div>
-                    )
-                  })
-                }
-                  </Fade>
-                </Modal> */}
-            
-            {/* News Data */}
-
-            {
-              Arr.newsDataF.length===0 &&
-              <div className="text-center d-block m-5 p-5">
-                <div className="spinner-border" role="status" style={{width:"20spx",height:"200px"}}>
-                    <div className="spinner-border" role="status" style={{width:"20px",height:"200px"}}>
-                        <div className="spinner-border" role="status" style={{width:"20px",height:"200px"}}>
-                            <div className="spinner-border" role="status" style={{width:"20px",height:"200px"}}>
-                                <span className="sr-only">Loading...</span>
-                            </div>
-                            <span className="sr-only">Loading...</span>
-                        </div>
-                            <span className="sr-only">Loading...</span>
-                        </div>
-                            <span className="sr-only">Loading...</span>
-                        </div>
-         </div>
-            }
-          
-            {
-              Arr.newsDataF.map((itm,ind)=>{
-                return(
-                  <div key={ind} className="d-gird m-5">
-                   <Card className={classes.root}>
-                      <CardActionArea>
-                        <CardMedia
-                          className={classes.media}
-                          image={itm.urlToImage}
-                          title={`Publish at :`+itm.publishedAt}
-                        />
-                        <CardContent>
-                          <Typography gutterBottom variant="h4" component="h2">
-                           {itm.email}
-                          </Typography>
-                          <Typography gutterBottom variant="subtitle1" component="h2">
-                           Author - {itm.author}
-                          </Typography>
-                          <Typography variant="caption" color="textSecondary" component="p">
-                            {itm.description}
-                          </Typography>
-                          <Typography variant="body1" color="textPrimary" component="p">
-                            {itm.content}
-                          </Typography>
-                        </CardContent>
-                      </CardActionArea>
-                      <CardActions>
-                        <Button size="small" color="primary" href={itm.source_url}>
-                          {itm.source_name}
-                        </Button>
-                        <Button size="small" color="primary" href={itm.url}>
-                          Read More
-                        </Button>
-                      </CardActions>
-                    </Card>
-                  </div>
-                )
-              })
-            }
-          </div>
+      {loading && (
+        <div className="news-loading" role="status">
+          <span className="spinner-border" aria-hidden="true" />
+          <span>Loading the latest stories…</span>
         </div>
-    )
-}
+      )}
+
+      {!loading && error && (
+        <div className="news-message" role="alert">
+          <p>{error}</p>
+          <button className="news-retry" type="button" onClick={() => setRefresh((value) => value + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && articles.length === 0 && (
+        <div className="news-message" role="status">No stories are available right now.</div>
+      )}
+
+      {!loading && !error && articles.length > 0 && (
+        <section className="news-grid" aria-label="Latest tech stories">
+          {articles.map((article) => {
+            const publishedDate = new Date(article.publishedAt);
+            const dateLabel = Number.isNaN(publishedDate.getTime())
+              ? ''
+              : publishedDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+            return (
+              <article className="news-card" key={article.id}>
+                <div className="news-card-meta">
+                  <span className="news-source">Hacker News</span>
+                  {dateLabel && <time dateTime={article.publishedAt}>{dateLabel}</time>}
+                </div>
+                <h2>{article.title}</h2>
+                <p className="news-byline">
+                  {article.author ? `Posted by ${article.author}` : 'Community story'}
+                  {typeof article.points === 'number' && ` · ${article.points} points`}
+                  {typeof article.comments === 'number' && ` · ${article.comments} comments`}
+                </p>
+                <a className="news-link" href={article.url} target="_blank" rel="noopener noreferrer">
+                  Read story <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            );
+          })}
+        </section>
+      )}
+    </main>
+  );
+};
 
 export default Contact;

@@ -1,28 +1,28 @@
 const SData=[
     {
-        title:"Web Devolop",
-        about:"Lorem Ipsum is simply dummy text of tldus PageMaker including versions odus PageMaker including versions ofdus PageMaker including versions o Lorem Ipsum.",
-        visit:"/"
+        title:"Web development",
+        about:"Responsive, accessible websites built around your goals and the people using them.",
+        visit:"/contact"
     },
     {
-        title:"App Devolop",
-        about:"Lorem Ipsum is simply dummy text of tldus PageMaker including versions odus PageMaker including versions ofdus PageMaker including versions o Lorem Ipsum.",
-        visit:"/"
+        title:"App development",
+        about:"Thoughtful application experiences with reliable functionality across screen sizes.",
+        visit:"/contact"
     },
     {
-        title:"UI Design",
-        about:"Lorem Ipsum is simply dummy text of tldus PageMaker including versions odus PageMaker including versions ofdus PageMaker including versions o Lorem Ipsum.",
-        visit:"/"
+        title:"UI design",
+        about:"Clean, consistent interfaces that make complex products feel straightforward.",
+        visit:"/contact"
     },
     {
-        title:"UX Design",
-        about:"Lorem Ipsum is simply dummy text of tldus PageMaker including versions odus PageMaker including versions ofdus PageMaker including versions o Lorem Ipsum.",
-        visit:"/"
+        title:"UX design",
+        about:"User-focused flows and prototypes that help people get where they need to go.",
+        visit:"/contact"
     },
     {
-        title:"Teaching ",
-        about:"Lorem Ipsum is simply dummy text of tldus PageMaker including versions odus PageMaker including versions ofdus PageMaker including versions o Lorem Ipsum.",
-        visit:"/"
+        title:"Technical mentoring",
+        about:"Practical guidance for learning modern web tools and growing as a developer.",
+        visit:"/contact"
     }
 ]
 

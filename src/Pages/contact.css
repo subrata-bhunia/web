@@ -1,27 +1,108 @@
-.contact{
-    margin-top: 100px;
-}
-.news-img{
+.news-loading {
     display: flex;
-    align-self: start;
-    padding: .5rem;
+    min-height: 260px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: #64736e;
+    font-size: 0.95rem;
 }
-.card{
-    width: 75%;
-    margin: auto;
-    /* border-radius: 30px !important; */
-    /* background: url('https://source.unsplash.com/random'); */
-    box-shadow: 0 0 #000;
+
+.news-loading .spinner-border {
+    width: 2rem;
+    height: 2rem;
+    border-color: #b8dfd0;
+    border-right-color: #23876e;
 }
-.card-back{
-    opacity: 0.3;
-    position: absolute;
-    width: 100%;
-    height: 100%;
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 1rem;
 }
-.link{
-    /* position: absolute; */
-    cursor: pointer;
-    bottom: 0;
-    padding: .72em;
+
+.news-card {
+    display: flex;
+    min-height: 235px;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid #e1e9e3;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(27, 52, 43, 0.035);
+}
+
+.news-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: #829089;
+    font-size: 0.78rem;
+}
+
+.news-source {
+    color: #23876e;
+    font-weight: 700;
+}
+
+.news-card h2 {
+    margin: 1rem 0 0.75rem;
+    color: #1b2a26;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.4;
+}
+
+.news-byline {
+    margin: 0 0 1.25rem;
+    color: #718078;
+    font-size: 0.82rem;
+}
+
+.news-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    color: #237b65;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.news-link:hover {
+    color: #145440;
+    text-decoration: none;
+}
+
+.news-message {
+    display: grid;
+    min-height: 220px;
+    place-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    color: #64736e;
+    text-align: center;
+}
+
+.news-message p {
+    margin: 0;
+}
+
+.news-retry {
+    padding: 0.65rem 1rem;
+    border: 1px solid #23876e;
+    border-radius: 8px;
+    background: #23876e;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+}
+
+.news-retry:hover {
+    background: #145440;
 }
